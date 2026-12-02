@@ -38,6 +38,9 @@ export function initRthCrudPanel({
                         <select id="rth-kategori" class="input-control">
                             <option value="Taman Kota">Taman Kota</option>
                             <option value="Hutan Kota">Hutan Kota</option>
+                            <option value="Lapangan Publik">Lapangan Publik</option>
+                            <option value="RTH Pendidikan / Kampus">RTH Pendidikan / Kampus</option>
+                            <option value="Taman Wisata Alam">Taman Wisata Alam</option>
                             <option value="Jalur Hijau">Jalur Hijau</option>
                             <option value="Vegetasi">Vegetasi</option>
                             <option value="Padang Rumput">Padang Rumput</option>

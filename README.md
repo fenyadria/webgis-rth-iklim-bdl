@@ -82,18 +82,21 @@ webgis-rth-iklim-bdl/
 ├── data/
 │   ├── batas_kecamatan_20.geojson    # Batas administrasi 20 kecamatan
 │   ├── p1_tutupan_lahan.geojson      # Tutupan lahan 8 kelas
-│   ├── p2_p4_prioritas_rth.geojson   # Atribut tipologi, P3 (NDVI/NDBI/LST/Padat), & P4
-│   ├── p6_titik_rth.geojson          # 483 titik RTH eksisting (seed lokal)
+│   ├── p2_p4_prioritas_rth.geojson   # Atribut tipologi, P3 (NDVI/NDBI/LST cloud-masked >=27°C/Padat), & P4
+│   ├── p6_titik_rth.geojson          # 30 titik RTH eksisting bernama lengkap (Digitasi Mandiri Tim IK-04)
 │   ├── p6_jalan_pendukung.geojson    # 13.484 segmen jalan pendukung (teroptimasi)
-│   ├── iklim_bulanan_seed.json       # 200 baris data iklim ERA5-Land (2026-01 s.d. 2026-10)
+│   ├── iklim_bulanan_seed.json       # 200 baris data iklim ERA5-Land + Downscaling UHI 30m (2026-01 s.d. 2026-10)
 │   └── contoh_demo_2026_11.csv       # Contoh file CSV 20 kecamatan (2026-11) untuk demo live
 ├── sql/
 │   ├── 01_schema_and_rpc.sql         # Skema tabel PostGIS, trigger, RLS, & 5 fungsi RPC
-│   ├── 02_seed_kecamatan.sql         # Seed 20 poligon kecamatan Bandar Lampung
-│   ├── 03_seed_iklim_bulanan.sql     # Seed 200 baris iklim ERA5-Land (2026-01 s.d. 2026-10)
-│   └── 04_seed_titik_rth.sql         # Seed 483 titik RTH eksisting
+│   ├── 02_seed_kecamatan.sql         # Seed 20 poligon kecamatan Bandar Lampung (cloud-masked LST)
+│   ├── 03_seed_iklim_bulanan.sql     # Seed 200 baris iklim ERA5-Land + UHI 30m (2026-01 s.d. 2026-10)
+│   └── 04_seed_titik_rth.sql         # Seed 30 titik RTH eksisting (Digitasi Mandiri)
 ├── scripts/
 │   └── generate_sql_and_assets.py    # Generator skrip SQL & optimasi aset GeoJSON
+├── qgis/
+│   ├── TA_SIG_FIXED.qgz              # Proyek QGIS portabel dengan 9 Print Layout (P1–P6) siap cetak
+│   └── *.gpkg                        # 6 GeoPackage bersih (tanpa broken path)
 └── docs/
     └── screenshots/                  # Dokumentasi tangkapan layar aplikasi
 ```
@@ -106,14 +109,11 @@ webgis-rth-iklim-bdl/
 1. Buat proyek baru di [Supabase](https://supabase.com/).
 2. Buka menu **SQL Editor** di dashboard Supabase, lalu jalankan file SQL berikut **secara berurutan**:
    1. `sql/01_schema_and_rpc.sql` *(mengaktifkan PostGIS, membuat tabel `kecamatan`, `iklim_bulanan`, `titik_rth`, RLS policies, serta fungsi RPC `get_kecamatan_geojson`, `get_titik_rth_geojson`, `hitung_rth_per_kecamatan`, `analisis_buffer_rth`, dan `upsert_periode_iklim`)*
-   2. `sql/02_seed_kecamatan.sql` *(20 poligon kecamatan)*
-   3. `sql/03_seed_iklim_bulanan.sql` *(200 data iklim ERA5-Land 2026-01 s.d. 2026-10)*
-   4. `sql/04_seed_titik_rth.sql` *(483 titik RTH eksisting)*
-3. Buka **Project Settings → API**, salin **Project URL** dan **anon public key**, lalu masukkan ke `js/config.js`:
-   ```js
-   export const SUPABASE_URL = "https://xxxxx.supabase.co";
-   export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
-   ```
+   2. `sql/02_seed_kecamatan.sql` *(20 poligon kecamatan dengan LST Landsat 9 cloud-masked `>= 27 °C`: Tanjung Senang `30,58 °C`, Sukarame `29,28 °C`, dan skor RTH terkalibrasi)*
+   3. `sql/03_seed_iklim_bulanan.sql` *(200 data iklim ERA5-Land + Downscaling Anomali UHI Landsat 9 30m, `2026-01` s.d. `2026-10` — nilai unik per kecamatan)*
+   4. `sql/04_seed_titik_rth.sql` *(30 titik RTH eksisting bernama lengkap hasil digitasi mandiri)*
+3. Kredensial proyek Supabase sudah terpasang pada `js/config.js`. Jika ingin mengganti ke proyek Supabase lain, perbarui `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `js/config.js`.
+   - **Catatan Pasca-Merge PR untuk Admin Repo (`fenyadria`):** Jalankan ulang `sql/02_seed_kecamatan.sql`, `sql/03_seed_iklim_bulanan.sql`, dan `sql/04_seed_titik_rth.sql` di Supabase SQL Editor agar database online langsung menggunakan data bersih terbaru, lalu aktifkan GitHub Pages (`Settings → Pages → Branch: main / (root)`).
 
 ### B. Menjalankan Secara Lokal
 Karena aplikasi menggunakan ES Modules (`<script type="module">`), jalankan melalui local web server:
@@ -145,3 +145,10 @@ Agar setiap anggota kelompok dapat menjelaskan bagian kodenya dengan jelas:
 ![Tampilan Utama WebGIS P1-P6](docs/screenshots/01-tampilan-utama.png)
 ![Panel P5 Dinamis dan Grafik Tren](docs/screenshots/02-p5-dinamis.png)
 ![Analisis Spasial Point-in-Polygon dan Buffer](docs/screenshots/03-analisis-spasial.png)
+
+---
+
+## 8. Membuka 9 Print Layout Peta di QGIS (`qgis/TA_SIG_FIXED.qgz`)
+
+1. Buka file `qgis/TA_SIG_FIXED.qgz` di **QGIS** (seluruh 12 layer memakai *relative path* `./*.gpkg` sehingga langsung terbuka di komputer mana saja).
+2. Klik menu **Project → Layouts** untuk membuka dan mencetak ke-9 layout peta kartografis beresolusi cetak (**P1**, **P2**, **P3a–P3d**, **P4**, **P5**, dan **P6**).

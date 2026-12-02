@@ -96,12 +96,23 @@ function normalisasiFiturRth(ft, idx = 0) {
 
 export async function initDb() {
     if (isSupabaseConfigured() && typeof window !== "undefined" && window.supabase?.createClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        connectionMode = "supabase";
-        return {
-            mode: "supabase",
-            label: "Supabase PostGIS (Online)"
-        };
+        try {
+            const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            const { error } = await client
+                .from("kecamatan")
+                .select("id", { count: "exact", head: true });
+            if (!error) {
+                supabaseClient = client;
+                connectionMode = "supabase";
+                return {
+                    mode: "supabase",
+                    label: "Supabase PostGIS (Online)"
+                };
+            }
+            console.warn("Supabase fallback ke mode lokal:", error.message);
+        } catch (err) {
+            console.warn("Koneksi Supabase gagal, fallback ke mode lokal:", err?.message || err);
+        }
     }
 
     supabaseClient = null;

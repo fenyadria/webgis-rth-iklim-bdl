@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <polygon points="32,8 48,54 32,44" fill="#0f172a"/>
+  <polygon points="32,8 16,54 32,44" fill="#64748b"/>
+  <text x="32" y="74" font-family="Arial,sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">U</text>
+</svg>

@@ -167,8 +167,7 @@ export const BLOK_LEGENDA = {
     p6_titik_rth: `
         <div class="legend-block">
             <div class="legend-title"><span class="badge-p">P6</span> Titik RTH Eksisting &amp; Baru</div>
-            <div class="legend-item"><span class="swatch swatch-circle" style="background:#14532d;border:1px solid #fff;"></span><span>RTH Ekstraksi Sentinel-2 (483 titik)</span></div>
-            <div class="legend-item"><span class="swatch swatch-circle" style="background:#10b981;border:1.5px solid #064e3b;"></span><span>RTH Digitasi / Input WebGIS</span></div>
+            <div class="legend-item"><span class="swatch swatch-circle" style="background:#10b981;border:1.5px solid #064e3b;"></span><span>RTH Digitasi Mandiri (30 Lokasi) &amp; Input WebGIS</span></div>
             <div class="legend-item"><span class="swatch swatch-circle" style="background:#f59e0b;border:1.5px solid #78350f;"></span><span>RTH Berlabel SIMULASI</span></div>
             ${renderMetaFooter(LAYER_METADATA.p6_titik_rth)}
         </div>

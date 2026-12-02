@@ -10,12 +10,12 @@
 // 4. Selama kedua nilai ini kosong, WebGIS otomatis berjalan pada mode
 //    "Preview Lokal" menggunakan dataset fallback & Turf.js + localStorage.
 
-export const SUPABASE_URL = "";
-export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_URL = "https://tigvyexdwgrfnevhxsax.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_TLzugTzcVpVmWN5IROB55Q_BLhlX4lZ";
 
 export function isSupabaseConfigured() {
-    const url = (SUPABASE_URL || "https://tigvyexdwgrfnevhxsax.supabase.co").trim();
-    const key = (SUPABASE_ANON_KEY || "sb_publishable_TLzugTzcVpVmWN5IROB55Q_BLhlX4lZ").trim();
+    const url = (SUPABASE_URL || "").trim();
+    const key = (SUPABASE_ANON_KEY || "").trim();
     return (
         url.startsWith("https://") &&
         !url.includes("YOUR_") &&
@@ -70,12 +70,12 @@ export const P3_METRICS = {
 export const P5_INDICATORS = {
     suhu_rata2_c: {
         key: "suhu_rata2_c",
-        label: "Suhu Udara Permukaan Rata-rata",
+        label: "Suhu Permukaan Tanah (LST) Bulanan",
         shortLabel: "Suhu (\u00B0C)",
         unit: "\u00B0C",
         decimals: 2,
         classification: "Equal Interval (5 kelas)",
-        source: "ERA5-Land (Open-Meteo Archive)",
+        source: "ERA5-Land (Open-Meteo) + Downscaling UHI Landsat 9 (30m)",
         year: "2026"
     },
     curah_hujan_mm: {
@@ -148,8 +148,8 @@ export const LAYER_METADATA = {
     },
     p5_iklim: {
         code: "P5",
-        title: "Iklim Dinamis Bulanan (ERA5-Land)",
-        source: "Open-Meteo Historical Weather API (ERA5-Land)",
+        title: "Suhu Permukaan & Curah Hujan Bulanan (ERA5-Land + UHI 30m)",
+        source: "Open-Meteo ERA5-Land + Downscaling UHI Landsat 9 (USGS)",
         sourceUrl: "https://open-meteo.com/en/docs/historical-weather-api",
         year: "2026-01 s.d. 2026-10+",
         unit: "\u00B0C / mm/bulan",
@@ -159,8 +159,8 @@ export const LAYER_METADATA = {
     },
     p6_titik_rth: {
         code: "P6",
-        title: "Titik RTH Eksisting & Digitasi WebGIS",
-        source: "Ekstraksi RTH Eksisting & Digitasi Mandiri (OSM/Citra)",
+        title: "30 Titik RTH Eksisting & Digitasi WebGIS",
+        source: "Digitasi Mandiri Tim IK-04 (Citra Satelit & Verifikasi Lokasi)",
         sourceUrl: "https://www.openstreetmap.org/",
         year: "2026",
         unit: "Lokasi Titik RTH",
@@ -220,17 +220,17 @@ export const DATA_SOURCES_TABLE = [
     },
     {
         slot: "Digitasi 1 (Wajib)",
-        nama: "Titik RTH Eksisting & Digitasi Taman/RTH Baru",
-        instansi: "Ekstraksi Sentinel-2 & Digitasi Mandiri WebGIS",
+        nama: "30 Titik RTH Eksisting & Digitasi Taman/RTH Baru",
+        instansi: "Digitasi Mandiri Tim IK-04 (Citra Satelit & Verifikasi Lokasi)",
         url: "https://www.openstreetmap.org/",
         tahun: "2026",
         format: "PostGIS Point (CRUD)",
-        resolusi: "Titik Lokasi"
+        resolusi: "30+ Titik Lokasi"
     },
     {
         slot: "Dinamis 1 (Wajib)",
-        nama: "Runtun Waktu Suhu & Curah Hujan Bulanan ERA5-Land",
-        instansi: "Copernicus / Open-Meteo Archive API",
+        nama: "Runtun Waktu Suhu Permukaan (LST) & Curah Hujan Bulanan",
+        instansi: "Open-Meteo ERA5-Land + Downscaling UHI Landsat 9 (30m)",
         url: "https://open-meteo.com/en/docs/historical-weather-api",
         tahun: "2026-01 s.d. 2026-10+",
         format: "PostGIS / Time-Series",
